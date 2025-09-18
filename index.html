@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>InnoGrid — Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="logo">INNOGRID</div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="profile.html">Profile</a>
+      </nav>
+
+      <div class="roles">
+        <a href="loginsignup.html" class="role-btn" id="auth-link">Login / Signup</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="inner">
+        <h1>Discover innovation-focused events in your city</h1>
+        <p class="lead">Participants, organisers and sponsors — connect, create and collaborate. Add your background or brand image and this layout will sit cleanly above it.</p>
+
+        <div class="actions-cta">
+          <button class="btn">Explore Events</button>
+          <button class="btn">Learn More</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <h3>For Participants</h3>
+        <p>Browse hackathons, seminars and conferences — some events are free, others paid.</p>
+      </div>
+
+      <div class="feature">
+        <h3>For Organisers</h3>
+        <p>Create and manage events, view registrations and communicate with attendees.</p>
+      </div>
+
+      <div class="feature">
+        <h3>For Sponsors</h3>
+        <p>Find events that align with your audience and sponsor opportunities with clear visibility.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    // sample: role button click could route or prefill role on Events page
+    document.querySelectorAll('.role-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        // example behavior: go to events page and add role query param
+        window.location.href = 'events.html?role=' + encodeURIComponent(btn.dataset.role);
+      });
+    });
+
+    // Check login status and update auth link
+    const authLink = document.getElementById('auth-link');
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+        const username = loggedInUser.split('@')[0];
+        authLink.innerText = username;
+        authLink.href = 'profile.html';
+    }
+  </script>
+</body>
+</html>
