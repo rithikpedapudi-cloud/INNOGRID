@@ -7,9 +7,11 @@
   <title>InnoGrid — Profile</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .nav-links a.active {
-      color: var(--accent);
+    body{
+      background: url(profilebg.jpeg);
     }
+    .nav-links a.active { color: var(--accent); }
+
     .profile-info {
         text-align: center;
         padding: 40px 0 20px;
@@ -21,14 +23,50 @@
     .profile-info p {
         color: var(--muted);
     }
-    .profile-events {
-        padding: 20px 0 60px;
+
+    .profile-form {
+        max-width: 500px;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fafafa;
     }
+    .profile-form label {
+        display: block;
+        margin: 10px 0 6px;
+        font-weight: 600;
+    }
+    .profile-form input, 
+    .profile-form select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+    .profile-form button {
+        margin-top: 16px;
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        background: var(--accent, #007bff);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .profile-form .error {
+        color: red;
+        margin-top: 10px;
+    }
+
+    .profile-events { padding: 20px 0 60px; }
     .profile-events h2 {
         font-size: 1.6rem;
         margin-bottom: 20px;
         text-align: center;
     }
+
     .registration-code-display {
         background: #f0f0f0;
         border-radius: 8px;
@@ -38,20 +76,58 @@
         font-size: 1.1rem;
         font-weight: bold;
     }
+
+    /* Achievements box */
+    .achievements-box {
+        max-width: 500px;
+        margin: 30px auto;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fafafa;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+    .achievements-box h2 {
+        margin-bottom: 12px;
+        font-size: 1.5rem;
+    }
+    #toggle-achievements {
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+        cursor: pointer;
+        color: #6667ab;
+    }
+    .badge {
+        display: inline-block;
+        background: gold;
+        color: black;
+        padding: 6px 12px;
+        margin: 6px;
+        border-radius: 12px;
+        font-weight: bold;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .points {
+        margin-top: 16px;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
   <header class="nav">
     <div class="container nav-inner">
-      <div class="logo">INNOGRID</div>
+      <div class="logo" style="color: #6667ad;">INNOGRID</div>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="events.html">Events</a>
         <a href="wishlist.html">Wishlist</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
-        <a href="profile.html">Profile</a>
+        <a href="profile.html" class="active">Profile</a>
       </nav>
       <div class="roles">
         <a href="loginsignup.html" class="role-btn" id="auth-link">Login / Signup</a>
@@ -67,7 +143,39 @@
           <p>Your registration code for new events:</p>
           <div class="registration-code-display" id="user-code"></div>
       </div>
-      <button id="logout-btn" class="btn" style="margin-top:20px;">Logout</button>
+      <button id="logout-btn" class="btn" style="margin-top:20px; background-color: #6667ab;">Logout</button>
+    </section>
+
+    <!-- Editable Profile Form -->
+    <section>
+      <form class="profile-form" id="profile-form">
+        <h2>Edit Profile</h2>
+        <label for="username">Name</label>
+        <input type="text" id="username" required />
+        <label for="mobile">Mobile</label>
+        <input type="tel" id="mobile" required pattern="[0-9]{10}" placeholder="10-digit mobile number"/>
+        <label for="email">Email</label>
+        <input type="email" id="email" required disabled />
+        <label for="role">Role</label>
+        <select id="role" required>
+          <option value="participant">Participant</option>
+          <option value="organiser">Organiser</option>
+          <option value="sponsor">Sponsor</option>
+        </select>
+        <button type="submit">Save Profile</button>
+        <div class="error" id="form-error"></div>
+      </form>
+    </section>
+
+    <!-- Achievements Box -->
+    <section class="achievements-box">
+      <h2>
+        <button id="toggle-achievements">▶ Show Achievements</button>
+      </h2>
+      <div id="achievements" style="display:none;">
+        <div id="badge-list"></div>
+        <div class="points">Points: <span id="points">0</span></div>
+      </div>
     </section>
 
     <section class="profile-events">
@@ -77,11 +185,6 @@
       </div>
     </section>
   </main>
-
-  <footer class="container small" style="padding:24px 0;">
-    © 2025 InnoGrid
-  </footer>
-
   <script>
     const EVENTS = [
         { id:1, title:'Mumbai Tech Hackathon', type:'Hackathon', date:'2025-10-05T09:00:00', city:'Mumbai', price:0 },
@@ -103,7 +206,6 @@
 
         const registeredEvents = JSON.parse(localStorage.getItem('registeredEvents')) || [];
         const userRegistrations = registeredEvents.filter(reg => reg.email === loggedInUserEmail);
-
         const storedUser = JSON.parse(localStorage.getItem(loggedInUserEmail));
 
         const userGreeting = document.getElementById('user-greeting');
@@ -112,8 +214,14 @@
         const eventsGrid = document.getElementById('eventsGrid');
         const logoutBtn = document.getElementById('logout-btn');
 
-        userGreeting.innerText = `Welcome, ${loggedInUserEmail.split('@')[0]}!`;
+        userGreeting.innerText = `Welcome, ${storedUser.username || loggedInUserEmail.split('@')[0]}!`;
         userRoleText.innerText = `Your role: ${storedUser.role.charAt(0).toUpperCase() + storedUser.role.slice(1)}`;
+
+        // Fill profile form
+        document.getElementById('username').value = storedUser.username || '';
+        document.getElementById('mobile').value = storedUser.mobile || '';
+        document.getElementById('email').value = loggedInUserEmail;
+        document.getElementById('role').value = storedUser.role;
 
         if (storedUser.role === 'organiser') {
             document.getElementById('organiser-code-display').style.display = 'block';
@@ -122,17 +230,10 @@
 
         let titleText = '';
         switch (storedUser.role) {
-            case 'participant':
-                titleText = 'Your Participated Events';
-                break;
-            case 'organiser':
-                titleText = 'Your Conducted Events';
-                break;
-            case 'sponsor':
-                titleText = 'Your Sponsored Events';
-                break;
-            default:
-                titleText = 'Your Events';
+            case 'participant': titleText = 'Your Participated Events'; break;
+            case 'organiser': titleText = 'Your Conducted Events'; break;
+            case 'sponsor': titleText = 'Your Sponsored Events'; break;
+            default: titleText = 'Your Events';
         }
         eventsTitle.innerText = titleText;
 
@@ -168,12 +269,62 @@
             });
         }
 
+        // Logout
         logoutBtn.addEventListener('click', () => {
             localStorage.removeItem('loggedInUser');
             window.location.href = 'loginsignup.html';
         });
+
+        // Save Profile
+        const profileForm = document.getElementById('profile-form');
+        const errorBox = document.getElementById('form-error');
+        profileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const role = document.getElementById('role').value;
+
+            if (!username) {
+                errorBox.textContent = "Name cannot be empty."; return;
+            }
+            if (!/^[0-9]{10}$/.test(mobile)) {
+                errorBox.textContent = "Enter a valid 10-digit mobile number."; return;
+            }
+
+            storedUser.username = username;
+            storedUser.mobile = mobile;
+            storedUser.role = role;
+
+            localStorage.setItem(loggedInUserEmail, JSON.stringify(storedUser));
+            errorBox.textContent = "Profile updated successfully!";
+            errorBox.style.color = "green";
+            setTimeout(() => location.reload(), 1000);
+        });
+
+        // Achievements
+        const pointsEl = document.getElementById('points');
+        const badgeList = document.getElementById('badge-list');
+        let points = userRegistrations.length * 50;
+        pointsEl.innerText = points;
+
+        badgeList.innerHTML = "";
+        if (points >= 50) badgeList.innerHTML += "<span class='badge'>Rookie</span>";
+        if (points >= 150) badgeList.innerHTML += "<span class='badge'>Achiever</span>";
+        if (points >= 300) badgeList.innerHTML += "<span class='badge'>Pro</span>";
+        if (points >= 500) badgeList.innerHTML += "<span class='badge'>Legend</span>";
+
+        const toggleBtn = document.getElementById('toggle-achievements');
+        const achievements = document.getElementById('achievements');
+        let isVisible = false;
+
+        toggleBtn.addEventListener('click', () => {
+            isVisible = !isVisible;
+            achievements.style.display = isVisible ? 'block' : 'none';
+            toggleBtn.innerText = isVisible ? '▼ Hide Achievements' : '▶ Show Achievements';
+        });
     });
 
+    // Auth link
     const authLink = document.getElementById('auth-link');
     const loggedInUser = localStorage.getItem('loggedInUser');
     if (loggedInUser) {

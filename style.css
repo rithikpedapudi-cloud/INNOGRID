@@ -99,7 +99,7 @@ body{
   padding:9px 16px;
   border-radius:999px;
   border:1.5px solid var(--border);
-  background: transparent;
+  background: #6667ab;
   color:var(--text);
   font-weight:600;
   cursor:pointer;
@@ -130,7 +130,7 @@ h1{
 .lead{
   color:var(--muted);
   margin-bottom:20px;
-  font-size:1.5rem;
+  font: size 0.9rem;
   justify-content: center;
 }
 
@@ -141,28 +141,59 @@ h1{
   gap:14px;
   flex-wrap:wrap;
 }
-.btn{
-  padding:12px 20px;
-  border-radius:999px;
-  border:1.5px solid var(--border);
-  background:transparent;
-  color:var(--text);
-  font-weight:700;
-  cursor:pointer;
-  transition:all .18s ease;
+.actions-cta button{
+  background: #6667ab;
+  transform: translateY(-2px);
 }
-.btn:hover{
-  transform:translateY(-3px);
-  background: rgba(255,255,255,0.02);
-  box-shadow:0 8px 22px rgba(0,0,0,0.28);
+
+.btn, .role-btn {
+  /* Common button styles */
+  text-decoration: none;
+  font-family: 'Sour Gummy', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  transition: all 0.18s ease;
 }
+
+.btn-primary {
+  background-color: #6667ab; /* The color you requested */
+  color: white;
+  border-color: #6667ab;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text);
+}
+
+.btn:hover, .role-btn:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.btn-primary:hover {
+    background-color: #515286;
+    color: white;
+    border-color: #515286;
+}
+.btn-secondary:hover {
+    color: #333;
+}
+.role-btn:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
 
 /* FEATURES */
 .features{
   display:flex;
-  gap:20px;
+  gap: 15px;
   justify-content:center;
-  padding:30px 0 40px;
+  padding: 25px 30px;
   flex-wrap:wrap;
 }
 .feature{
